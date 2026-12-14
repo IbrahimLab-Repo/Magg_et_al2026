@@ -123,6 +123,7 @@ stacked_df <- ar.df %>%
   pivot_longer(cols=c(Bl6, Syn), names_to="part", values_to="height") %>%
   mutate(part=factor(part, levels=c("Syn", "Bl6")))
 
+### Fig 3g & 4h & 5e
 plot_ar <- function(tis) {
   ggplot(filter(ar.df, tissue == tis), aes(x=genotype)) +
     geom_col(data=filter(stacked_df, tissue == tis),
