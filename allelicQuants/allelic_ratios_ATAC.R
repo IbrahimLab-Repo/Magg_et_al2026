@@ -86,7 +86,7 @@ write.table(counts, "data/dataframes/ATAC_wholeLocus_rawCounts.txt",
 ##### Calculate allelic ratio #####
 ###################################
 # Allelic ratio (1=Bl6, 0=Syn)
-ar <- cpm[1,] / (cpm[1,] + cpm[2,])
+ar <- (cpm[1,]+1) / ((cpm[1,] + cpm[2,])+2)
 ar <- as.data.frame(ar)
 
 ar.df <- ar %>% mutate(
