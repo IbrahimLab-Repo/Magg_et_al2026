@@ -1,0 +1,5 @@
+sample	condition	r1	r2	unassigned_fraction
+WT_rep1	WT	/path/to/fastq/WT_rep1_R1.fastq.gz	/path/to/fastq/WT_rep1_R2.fastq.gz	
+WT_rep2	WT	/path/to/fastq/WT_rep2_R1.fastq.gz	/path/to/fastq/WT_rep2_R2.fastq.gz	
+syntheticXYZ_rep1	syntheticXYZ	/path/to/fastq/syntheticXYZ_rep1_R1.fastq.gz	/path/to/fastq/syntheticXYZ_rep1_R2.fastq.gz	0.3
+syntheticXYZ_rep2	syntheticXYZ	/path/to/fastq/syntheticXYZ_rep2_R1.fastq.gz	/path/to/fastq/syntheticXYZ_rep2_R2.fastq.gz	0.3

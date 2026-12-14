@@ -1,0 +1,24 @@
+# Conda environment for SynSNPsplit.
+#   conda env create -f environment.yml
+#   conda activate synsnpsplit
+# Apple Silicon Macs (M1-M4): not all tools are built for them; install the Intel versions instead:
+#   CONDA_SUBDIR=osx-64 conda env create -f environment.yml
+#
+# Tested with (Linux server): wgsim 0.3.1-r13 (conda package 1.0), bwa 0.7.19, samtools 1.25, bcftools 1.25, bowtie2 2.5.0, SNPsplit 0.6.0, deepTools 3.5.6, R 4.4.1.
+# SNPsplit and deepTools are kept at the tested versions (newer major versions are untested);
+# the other tools are given as ranges so the environment can be installed on Linux and macOS.
+name: SynSNPsplit
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - wgsim=1.0
+  - bwa>=0.7.17
+  - samtools>=1.18
+  - bcftools>=1.18
+  - bowtie2>=2.5,<2.6
+  - snpsplit=0.6.0
+  - deeptools>=3.5.2,<4      # bigwigAverage needs >= 3.5.2; 4.x is untested
+  - r-base>=4.2
+  - perl
+  - bash>=4                  # steps 04 and 05 need bash 4+ (macOS ships 3.2)
