@@ -1,4 +1,3 @@
-#### TO BE REVIEWED ####
 ### Allelic ratio across the synIhh locus core promoter (ATAC + CUT&Tag), ###
 suppressPackageStartupMessages({
   library(tximport)
@@ -14,7 +13,7 @@ suppressPackageStartupMessages({
 assays <- list(
   ATAC=list(count_dir="01_ATAC/data/counts/tiled_locus",
               metadata="ATAC_metadata.txt"),
-  CnT =list(count_dir="02_CutnTag/data/counts/tiled_locus",
+  CnT=list(count_dir="02_CutnTag/data/counts/tiled_locus",
               metadata="CUTnTag_metadata.txt")
 )
 construct_names <- c(
@@ -51,33 +50,64 @@ match_label <- function(x, lookup) {
 ###################################
 ###### Quantify allelic reads #####
 ###################################
+# define functions
 allelic_long <- function(cnt, cpm) {
-  keep <- grep("^(mm39|Syn)_", rownames(cnt))
   to_long <- function(m, value) {
-    setNames(as.data.frame(as.table(m[keep, , drop=FALSE]), stringsAsFactors=FALSE),
-      c("tx", "sample", value))
+    setNames(as.data.frame(as.table(m), stringsAsFactors=FALSE), c("tx", "sample", value))
   }
-  full_join(to_long(cnt, "count"), to_long(cpm, "cpm"), by=c("tx", "sample")) %>%
+  full_join(to_long(cnt, "count"), to_long(cpkm, "cpkm"), by=c("tx", "sample")) %>%
     mutate(allele=sub("_.*", "", tx),
-           feat  =sub("^(mm39|Syn)_", "", tx)) %>%
+           feat=sub("^(mm39|Syn)_", "", tx)) %>%
     select(-tx) %>%
     pivot_wider(names_from=allele, values_from=c(count, cpm))
 }
-
 quantify_assay <- function(assay) {
   cfg <- assays[[assay]]
   samples <- read.table(file.path(cfg$count_dir, cfg$metadata),
     sep="\t", header=TRUE, stringsAsFactors=FALSE)
   # salmon index: Con9 against the Con9 reference, all others against Con3
   samples$idx <- ifelse(samples$genotype == "Con9", "idx9", "idx3")
-
-  bind_rows(lapply(split(samples, samples$idx), function(s) {
-    files <- setNames(file.path(cfg$count_dir, s$Run, "quant.sf"), s$name)
+  samples_by_idx <- split(samples, samples$idx)
+  txi <- lapply(samples_by_idx, function(df) {
+    files <- file.path(cfg$count_dir, df$Run, "quant.sf")
+    names(files) <- df$Run
     stopifnot(all(file.exists(files)))
-    txi <- tximport(files, type="salmon", txOut=TRUE)
-    x <- txi$counts / txi$length
-    cpm <- sweep(x, 2, colSums(x), "/") * 1e6
-    allelic_long(txi$counts, cpm) %>% mutate(idx=s$idx[1])
+    tximport(files, type="salmon", txOut=TRUE)
+  })
+  
+  # Extract counts and lengths
+  n <- length(txi)
+  counts_list <- vector("list", n)
+  cpkm_list <- vector("list", n)
+  
+  for (idx in seq_len(n)) {
+    i <- txi[[idx]]
+    # get counts and lengths
+    cnt <- i$counts
+    len <- i$length
+    x <- cnt / len
+    # CPM
+    lib.size <- colSums(x)
+    cpm <- sweep(x, 2, lib.size, "/") * 1e6
+    # rename columns based on samples_by_idx
+    sample_names <- samples_by_idx[[idx]]$name
+    run_order <- samples_by_idx[[idx]]$Run
+    # make sure to match the order of columns 
+    matched_names <- sample_names[match(colnames(cnt), run_order)]
+    stopifnot(!anyNA(matched_names))
+    colnames(cpm) <- matched_names
+    colnames(cnt) <- matched_names
+    # subset for allelic reads
+    keep <- rownames(cnt)[grep("^(mm39_|Syn_)", rownames(cnt))]
+    cpm_list[[idx]] <- cpm[keep, , drop=FALSE]
+    counts_list[[idx]] <- cnt[keep, , drop=FALSE]
+  }
+  names(cpm_list) <- names(txi)
+  names(counts_list) <- names(txi)
+
+# Take index matrices and make single table
+bind_rows(lapply(names(txi), function(ix) {
+    allelic_long(counts_list[[ix]], cpkm_list[[ix]]) %>% mutate(idx=ix)
   })) %>%
     left_join(select(samples, sample=name, geno_id=genotype), by="sample") %>%
     mutate(
@@ -90,23 +120,23 @@ quantify_assay <- function(assay) {
     select(-geno_id)
 }
 
-allelic <- bind_rows(lapply(names(assays), quantify_assay)) %>%
+ar.df <- bind_rows(lapply(names(assays), quantify_assay)) %>%
   mutate(
     mod=factor(mod, levels=mod_levels),
     totcpm=cpm_mm39 + cpm_Syn,
     # allelic ratio (1=Bl6, 0=Syn)
     allelic_ratio=(cpm_mm39 + 1) / (totcpm + 2)
   ) %>%
-  select(assay, sample, idx, genotype, tissue, sort, mod, feat,
-         count_mm39, count_Syn, cpm_mm39, cpm_Syn, totcpm, allelic_ratio)
+  select(assay, sample, idx, genotype, tissue, sort, mod, feat, allelic_ratio)
 
-write.table(allelic, f_long, quote=FALSE, sep="\t", col.names=TRUE, row.names=FALSE)
+write.table(ar.df, "data/dataframes/TiledATAC-ps1-AR.txt", 
+    quote=FALSE, sep="\t", col.names=TRUE, row.names=FALSE)
 
 
 ###################################
 ###### Core promoter (IhhCP) ######
 ###################################
-cp <- allelic %>% filter(feat == "IhhCP", tissue %in% names(tissue_pal))
+cp <- ar.df %>% filter(feat == "IhhCP", tissue %in% names(tissue_pal))
 
 ## Stacked barplots: mean allelic ratio, samples as points
 plot_stacked <- function(sort_name, mod_name) {
@@ -164,6 +194,7 @@ if (nrow(no_wt) > 0) {
 }
 cp_norm <- filter(cp_norm, is.finite(SynWT_norm))
 
+### Fig 3b & 5d
 plot_norm <- function(tis) {
   d <- filter(cp_norm, tissue == tis)
   pal <- tissue_pal[[tis]]
