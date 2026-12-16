@@ -17,6 +17,7 @@ Thus, our results suggest that tissue-specificity is encoded primarily in the en
 | [`SynSNPsplit`](SynSNPsplit/) | Allele-specific analysis of a synthetic locus versus the endogenous locus with SNPsplit: read mapping, allele assignment and signal tracks (bigWigs). See [SynSNPsplit/README.md](SynSNPsplit/README.md) for installation and usage. |
 | [`RNAseq`](RNAseq/) | Differential gene expression analysis and comparison of mCherry:*Ihh* ratios across constructs. |
 | [`allelicQuants`](allelicQuants/) | Allele-specific quantifications of ATAC-seq and CUT&Tag data using probabilistic estimates. |
+| `CpGme` | Comparison of CpG methylation between the *REVERSE* and *REVERSE<sup>CpG-free</sup>* constructs <sup>[*in progress*]</sup> |
 
 
 ## Getting started
@@ -30,7 +31,7 @@ To use the SynSNPsplit reads visualisation pipeline, follow [SynSNPsplit/README.
 
 ## Citation
 
-**Sequence Composition and enhancer arrangement in synthetic regulatory domains modulate expression level but not tissue-specificity** <br>
+> **Sequence Composition and enhancer arrangement in synthetic regulatory domains modulate expression level but not tissue-specificity** <br>
 > Magg *et al.* (2026) in preparation – the full reference will be added upon publication.
 
 
