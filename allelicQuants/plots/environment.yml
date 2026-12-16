@@ -1,0 +1,25 @@
+# Conda environment for the synIhh R analyses
+# (ATAC/CUT&Tag allelic ratios, whole locus and core promoter).
+#   conda env create -f environment.yml
+#   conda activate synihhar-r
+# Apple Silicon Macs (M1-M4): if a package fails to resolve, install the Intel versions instead:
+#   CONDA_SUBDIR=osx-64 conda env create -f environment.yml
+#
+# Tested with (Linux server): R 4.4.1, Bioconductor 3.20, tximport 1.34.0, ggplot2 4.0.4, 
+# dplyr 1.1.4, tidyr 1.3.2, cowplot 1.2.0, ggrepel 0.9.8
+# The salmon quantifications (quant.sf) are inputs and are not produced here.
+name: synihhar-r
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.4,<4.5
+  # Bioconductor (bioconda)
+  - bioconductor-tximport
+  # CRAN (conda-forge)
+  - r-ggplot2>=3.4
+  - r-dplyr>=1.1
+  - r-tidyr>=1.1 
+  - r-tibble
+  - r-cowplot
+  - r-ggrepel 
